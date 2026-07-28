@@ -1,0 +1,6 @@
+{
+  "name": "Appetito - Cardápio Digital SaaS",
+  "description": "Sistema SaaS White Label de Cardápio Digital, Gestão de Pedidos, Pagamentos Online e Relatórios em Tempo Real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
