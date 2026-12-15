@@ -2,6 +2,29 @@ import type { CatalogData } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
 
+// O backend protege a leitura do pedido com um token assinado devolvido
+// na criacao. Guardamos por pedido no navegador de quem comprou e
+// enviamos no header; sem ele, GET /orders/{id} retorna 401.
+const trackingKey = (orderId: string) => `appetito:tracking:${orderId}`;
+
+export function saveOrderTrackingToken(orderId: string, token: string) {
+  if (typeof window === 'undefined' || !orderId || !token) return;
+  try {
+    window.localStorage.setItem(trackingKey(orderId), token);
+  } catch {
+    // Navegador sem storage: acompanhamento fica indisponivel, pedido nao quebra.
+  }
+}
+
+export function getOrderTrackingToken(orderId: string): string | null {
+  if (typeof window === 'undefined' || !orderId) return null;
+  try {
+    return window.localStorage.getItem(trackingKey(orderId));
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchRestaurantInfo(slug: string) {
   const catalog = await fetchCatalog(slug);
   return catalog.restaurant;
@@ -27,11 +50,19 @@ export async function createOrder(payload: unknown) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || 'Failed to create order');
   }
-  return res.json();
+  const result = await res.json();
+  const orderId = result?.order?.id;
+  if (orderId && result?.tracking_token) {
+    saveOrderTrackingToken(String(orderId), String(result.tracking_token));
+  }
+  return result;
 }
 
-export async function getOrder(orderId: string) {
-  const res = await fetch(`${API_BASE}/orders/${orderId}`);
+export async function getOrder(orderId: string, trackingToken?: string) {
+  const token = trackingToken || getOrderTrackingToken(orderId);
+  const res = await fetch(`${API_BASE}/orders/${orderId}`, {
+    headers: token ? { 'X-Order-Tracking-Token': token } : undefined,
+  });
   if (!res.ok) {
     throw new Error('Order not found');
   }
