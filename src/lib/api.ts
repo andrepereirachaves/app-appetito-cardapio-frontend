@@ -77,6 +77,55 @@ export async function getOrder(orderId: string, trackingToken?: string) {
   return res.json();
 }
 
+export interface PixCharge {
+  charge_id: string;
+  order_id: string;
+  status: string;
+  amount_cents: number;
+  currency: string;
+  copy_paste_code: string | null;
+  qr_code_base64: string | null;
+  ticket_url: string | null;
+  expires_at: string;
+  paid_at: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+async function pixRequest(path: string, init?: RequestInit): Promise<PixCharge | null> {
+  const res = await fetch(`${getApiBase()}${path}`, init);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const error = new Error(body.detail || 'Não foi possível consultar a cobrança Pix') as Error & { status: number };
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
+}
+
+function trackingHeaders(orderId: string): HeadersInit {
+  const token = getOrderTrackingToken(orderId);
+  if (!token) throw new Error('Não foi possível validar o acompanhamento deste pedido. Reabra o link original.');
+  return { 'Content-Type': 'application/json', 'X-Order-Tracking-Token': token };
+}
+
+export function getPixCharge(orderId: string) {
+  return pixRequest(`/payments/pix/${encodeURIComponent(orderId)}`, {
+    headers: trackingHeaders(orderId),
+  });
+}
+
+export function createPixCharge(orderId: string) {
+  return pixRequest('/payments/pix', {
+    method: 'POST',
+    headers: trackingHeaders(orderId),
+    // O núcleo calcula o valor com base no pedido persistido.
+    body: JSON.stringify({ order_id: orderId }),
+  });
+}
+
 export async function validateCoupon(code: string, restaurantId: string, orderValue: number) {
   const res = await fetch(`${getApiBase()}/coupons/validate`, {
     method: 'POST',
