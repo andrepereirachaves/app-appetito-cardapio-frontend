@@ -11,11 +11,6 @@ const remoteHosts = (process.env.IMAGE_REMOTE_HOSTS || '')
 
 const nextConfig = {
   output: 'standalone',
-  eslint: {
-    // Divida de lint pre-existente em componentes legados (mock/AI Studio),
-    // fora do escopo do OC-02; o type-check continua bloqueando o build.
-    ignoreDuringBuilds: true,
-  },
   images: {
     remotePatterns: remoteHosts.map((hostname) => ({
       protocol: 'https',

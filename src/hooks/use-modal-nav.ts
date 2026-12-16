@@ -14,12 +14,13 @@ export function useModalNav(isOpen: boolean, onClose: () => void) {
     if (!isOpen) return;
 
     let closedByBrowserBack = false;
+    const currentModalId = modalId.current;
     const state = window.history.state;
 
     // Each open panel is a navigation step: browser back closes it instead of
     // leaving the cardápio while the customer is still in the flow.
     window.history.pushState(
-      { ...state, appetitoModal: modalId.current },
+      { ...state, appetitoModal: currentModalId },
       '',
       window.location.href
     );
@@ -46,7 +47,7 @@ export function useModalNav(isOpen: boolean, onClose: () => void) {
       document.body.style.overflow = originalOverflow;
 
       // UI close also removes the history entry. Browser back already did it.
-      if (!closedByBrowserBack && window.history.state?.appetitoModal === modalId.current) {
+      if (!closedByBrowserBack && window.history.state?.appetitoModal === currentModalId) {
         window.history.back();
       }
     };

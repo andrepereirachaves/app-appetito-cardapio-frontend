@@ -24,10 +24,6 @@
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": [
     "node_modules",
-    "e2e",
-    "server.ts",
-    "vite.config.ts",
-    "src/App.tsx",
-    "src/main.tsx"
+    "e2e"
   ]
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getOrder } from '@/lib/api';
 import { formatCurrencyBRL } from '@/lib/format';
@@ -43,19 +43,19 @@ export default function OrderPage() {
   const [order, setOrder] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchOrder = () => {
+  const fetchOrder = useCallback(() => {
     if (!id) return;
     getOrder(id as string)
       .then(setOrder)
       .catch(() => {})
       .finally(() => setLoading(false));
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchOrder();
     const interval = setInterval(fetchOrder, 15000);
     return () => clearInterval(interval);
-  }, [id]);
+  }, [fetchOrder]);
 
   if (loading) {
     return (

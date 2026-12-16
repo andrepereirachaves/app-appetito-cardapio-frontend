@@ -55,9 +55,8 @@ docker compose up --build
 - `npm run test` (Playwright) exige a aplicação e o núcleo rodando e os
   navegadores do Playwright instalados; não há specs próprias versionadas
   neste repositório.
-- `npm run lint` ainda acusa erros em componentes legados de mock/AI Studio
-  fora do fluxo principal. O build de produção não é bloqueado por lint
-  (`eslint.ignoreDuringBuilds`), mas o type-check continua bloqueando.
-- Arquivos mortos do AI Studio (`server.ts`, `vite.config.ts`,
-  `src/App.tsx`, `src/main.tsx`, `cardapio_*.log`) permanecem no repositório
-  como dívida técnica registrada para limpeza posterior.
+- `npm run lint` passa sem erros e faz parte do `npm run build` (o Next roda
+  ESLint e type-check no build; não há regra de lint desativada).
+- Componentes legados de mock e arquivos do AI Studio foram removidos por
+  não serem alcançados por nenhuma rota ativa (`src/app`). O histórico do
+  Git preserva a versão anterior.
