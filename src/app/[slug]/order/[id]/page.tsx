@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { getOrder } from '@/lib/api';
+import { PixPaymentPanel } from '@/components/checkout/pix-payment-panel';
 import { formatCurrencyBRL } from '@/lib/format';
 import Link from 'next/link';
 import { Check, Clock, CookingPot, Bike, Package, MapPin, CreditCard, ArrowLeft, RotateCcw } from 'lucide-react';
@@ -141,6 +142,8 @@ export default function OrderPage() {
             </span>
           )}
         </div>
+
+        {order.payment_method === 'pix' && <PixPaymentPanel orderId={String(order.id)} />}
 
         {/* Progress tracker */}
         {!isCancelled && (
