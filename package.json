@@ -21,9 +21,6 @@
     "tailwindcss-animate": "^1.0.7",
     "zustand": "^5.0.14"
   },
-  "optionalDependencies": {
-    "@next/swc-win32-x64-msvc": "14.2.35"
-  },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/node": "^20",

@@ -1,6 +1,14 @@
 import type { CatalogData } from './types';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8003';
+// A URL do nucleo vem somente de variavel de ambiente (NEXT_PUBLIC_API_URL).
+// Sem ela o chamador falha fechado com erro claro; nunca ha URL fixa no codigo.
+function getApiBase(): string {
+  const raw = (process.env.NEXT_PUBLIC_API_URL || '').trim();
+  if (!raw) {
+    throw new Error('NEXT_PUBLIC_API_URL nao configurada');
+  }
+  return raw.replace(/\/+$/, '');
+}
 
 // O backend protege a leitura do pedido com um token assinado devolvido
 // na criacao. Guardamos por pedido no navegador de quem comprou e
@@ -31,7 +39,7 @@ export async function fetchRestaurantInfo(slug: string) {
 }
 
 export async function fetchCatalog(slug: string): Promise<CatalogData> {
-  const res = await fetch(`${API_BASE}/catalog/${slug}`, {
+  const res = await fetch(`${getApiBase()}/catalog/${slug}`, {
     next: { revalidate: 60 },
   });
   if (!res.ok) {
@@ -41,7 +49,7 @@ export async function fetchCatalog(slug: string): Promise<CatalogData> {
 }
 
 export async function createOrder(payload: unknown) {
-  const res = await fetch(`${API_BASE}/orders/create`, {
+  const res = await fetch(`${getApiBase()}/orders/create`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -60,7 +68,7 @@ export async function createOrder(payload: unknown) {
 
 export async function getOrder(orderId: string, trackingToken?: string) {
   const token = trackingToken || getOrderTrackingToken(orderId);
-  const res = await fetch(`${API_BASE}/orders/${orderId}`, {
+  const res = await fetch(`${getApiBase()}/orders/${orderId}`, {
     headers: token ? { 'X-Order-Tracking-Token': token } : undefined,
   });
   if (!res.ok) {
@@ -70,7 +78,7 @@ export async function getOrder(orderId: string, trackingToken?: string) {
 }
 
 export async function validateCoupon(code: string, restaurantId: string, orderValue: number) {
-  const res = await fetch(`${API_BASE}/coupons/validate`, {
+  const res = await fetch(`${getApiBase()}/coupons/validate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, restaurant_id: restaurantId, order_value: orderValue }),
