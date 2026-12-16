@@ -4,11 +4,13 @@ services:
     build:
       context: .
       args:
-        NEXT_PUBLIC_API_URL: http://host.docker.internal:8003
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        IMAGE_REMOTE_HOSTS: ${IMAGE_REMOTE_HOSTS:-}
+    restart: unless-stopped
     ports:
       - "3002:3000"
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
-      BACKEND_API_URL: http://cardapio:8003
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      BACKEND_URL: ${BACKEND_URL}

@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cardápio Digital — frontend do cliente (Next.js App Router)
 
-## Getting Started
+Cardápio público que o cliente acessa via QR Code. Fala **somente** com o
+núcleo (`app-appetito-backend`); nunca conecta direto no Supabase e não
+guarda `service_role`, chave de provedor ou chave publishable do Supabase.
 
-First, run the development server:
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env` e preencha. Nenhum valor real vai para o
+repositório.
+
+| Variável | Onde é usada | Descrição |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | navegador (build-time) | URL pública do núcleo. Obrigatória; sem ela o código falha fechado. |
+| `BACKEND_URL` | servidor do Next | URL do núcleo nas API routes (`/api/catalog/*`, `/api/orders/create`). Se vazia, usa `NEXT_PUBLIC_API_URL`. Em Docker local, `http://host.docker.internal:8003`. |
+| `IMAGE_REMOTE_HOSTS` | build-time | Opcional. Hosts HTTPS permitidos no `next/image`, separados por vírgula, sem protocolo (ex.: `seu-projeto.supabase.co`). Não contém credenciais. |
+
+Variáveis antigas `GEMINI_API_KEY` e `APP_URL` não eram usadas pelo código e
+foram removidas do exemplo. Não há chave do Supabase neste frontend.
+
+## Desenvolvimento
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env   # preencha as URLs locais
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Produção (standalone)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+O `next.config.mjs` usa `output: 'standalone'`; o servidor standalone é
+iniciado por `node .next/standalone/server.js`. Nenhuma URL tem valor fixo
+no código-fonte.
 
-## Learn More
+### Docker
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cp .env.example .env   # preencha sem valores reais
+docker compose up --build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Build multi-stage com `npm ci`, `npm run build` e imagem final enxuta.
+- A imagem roda como usuário não-root (`nextjs`), sem modo dev.
+- `NEXT_PUBLIC_API_URL` e `IMAGE_REMOTE_HOSTS` são build args (o build falha
+  se `NEXT_PUBLIC_API_URL` estiver vazia); `BACKEND_URL` é lida em runtime.
+- `docker-compose.yml` não contém URLs nem chaves fixas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Testes e qualidade
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run test` (Playwright) exige a aplicação e o núcleo rodando e os
+  navegadores do Playwright instalados; não há specs próprias versionadas
+  neste repositório.
+- `npm run lint` passa sem erros e faz parte do `npm run build` (o Next roda
+  ESLint e type-check no build; não há regra de lint desativada).
+- Componentes legados de mock e arquivos do AI Studio foram removidos por
+  não serem alcançados por nenhuma rota ativa (`src/app`). O histórico do
+  Git preserva a versão anterior.
