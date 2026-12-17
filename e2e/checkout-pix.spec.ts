@@ -55,7 +55,10 @@ test('recupera cobrança, usa token e mostra QR, copia e cola, valor e expiraç�
     return route.fulfill({ json: charge() });
   });
 
-  await page.goto(`/loja-teste/order/${orderId}`);
+  const response = await page.goto(`/loja-teste/order/${orderId}`);
+  expect(response?.headers()['x-content-type-options']).toBe('nosniff');
+  expect(response?.headers()['x-frame-options']).toBe('DENY');
+  expect(response?.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
   await expect(page.getByRole('heading', { name: 'Pagamento via Pix' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'QR Code para pagamento Pix' })).toBeVisible();
   await expect(page.getByTestId('pix-payment-panel').getByText('R$ 87,50', { exact: true })).toBeVisible();
