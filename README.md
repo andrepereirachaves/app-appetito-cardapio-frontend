@@ -52,9 +52,9 @@ docker compose up --build
 
 ## Testes e qualidade
 
-- `npm run test` (Playwright) exige a aplicação e o núcleo rodando e os
-  navegadores do Playwright instalados; não há specs próprias versionadas
-  neste repositório.
+- `npm run test` roda as specs Playwright em `e2e/`; o config inicia a
+  aplicação e as chamadas ao núcleo são simuladas nas specs Pix. Instale o
+  Chromium do Playwright (`npx playwright install chromium`) antes de rodar.
 - `npm run lint` passa sem erros e faz parte do `npm run build` (o Next roda
   ESLint e type-check no build; não há regra de lint desativada).
 - Componentes legados de mock e arquivos do AI Studio foram removidos por
