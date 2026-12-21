@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import Script from 'next/script';
+import { LegalFooter } from '@/components/legal/legal-footer';
 import './globals.css';
 
 const inter = Inter({
@@ -37,6 +38,8 @@ export default function RootLayout({
     <html lang="pt-BR">
       <body className={`${inter.variable} font-sans antialiased`}>
         {children}
+        {/* OC-19: links legais no rodape de todas as telas do cardapio. */}
+        <LegalFooter />
         <Script id="sw-register" strategy="afterInteractive">{`
           if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
