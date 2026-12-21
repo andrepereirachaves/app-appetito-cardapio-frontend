@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/use-cart-store';
 import { createOrder, validateCoupon, fetchRestaurantInfo } from '@/lib/api';
 import { formatCurrencyBRL } from '@/lib/format';
+import Link from 'next/link';
 import type { Restaurant } from '@/lib/types';
 import {
   ArrowLeft,
@@ -453,6 +454,22 @@ export default function CheckoutPage() {
               <span className="font-display">{formatCurrencyBRL(total)}</span>
             </div>
           </div>
+
+          {/* OC-19: aviso curto de privacidade; link em nova aba para
+              nao perder o pedido em andamento. */}
+          <p className="text-xs leading-relaxed text-text-secondary">
+            Ao confirmar o pedido, seus dados (nome, telefone e endereço) são usados pelo
+            restaurante e pelo Appetito para atender e entregar o pedido, conforme a{' '}
+            <Link
+              href="/privacidade"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline"
+            >
+              Política de Privacidade
+            </Link>
+            .
+          </p>
 
           {/* CTA */}
           <button
