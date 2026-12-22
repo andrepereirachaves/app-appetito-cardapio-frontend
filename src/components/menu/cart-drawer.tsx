@@ -17,10 +17,10 @@ export function CartDrawer({ open, onClose }: Props) {
   const { items, updateItemQuantity, removeItem, getCartTotal } = useCartStore();
   const total = getCartTotal();
 
-  useModalNav(open, onClose);
+  const { closeForNavigation } = useModalNav(open, onClose);
 
   const handleCheckout = () => {
-    onClose();
+    closeForNavigation();
     router.push(`/${slug}/checkout`);
   };
 
@@ -135,7 +135,7 @@ export function CartDrawer({ open, onClose }: Props) {
                   </button>
                 </div>
                 <span className="text-sm font-bold text-text-primary font-display">
-                  {formatCurrencyBRL(item.totalPrice * item.quantity)}
+                  {formatCurrencyBRL(item.totalPrice)}
                 </span>
               </div>
             </div>

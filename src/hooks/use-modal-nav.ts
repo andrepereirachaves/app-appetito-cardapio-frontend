@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 export function useModalNav(isOpen: boolean, onClose: () => void) {
   const modalId = useRef(`appetito-modal-${Math.random().toString(36).slice(2)}`);
   const onCloseRef = useRef(onClose);
+  const navigatingRef = useRef(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -47,9 +48,23 @@ export function useModalNav(isOpen: boolean, onClose: () => void) {
       document.body.style.overflow = originalOverflow;
 
       // UI close also removes the history entry. Browser back already did it.
-      if (!closedByBrowserBack && window.history.state?.appetitoModal === currentModalId) {
+      // Fechar para navegar (ex.: ir ao checkout) NÃO pode dar history.back():
+      // era isso que cancelava a navegação e voltava ao cardápio (BDD).
+      if (
+        !closedByBrowserBack &&
+        !navigatingRef.current &&
+        window.history.state?.appetitoModal === currentModalId
+      ) {
         window.history.back();
       }
     };
   }, [isOpen]);
+
+  return {
+    /** Fecha o modal sem history.back(), para navegar logo em seguida. */
+    closeForNavigation: () => {
+      navigatingRef.current = true;
+      onCloseRef.current();
+    },
+  };
 }

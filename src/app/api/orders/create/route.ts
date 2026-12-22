@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// URL do nucleo usada pelo servidor Next. Vem somente de variavel de ambiente.
-function getBackendUrl(): string | null {
-  const raw = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').trim();
-  return raw ? raw.replace(/\/+$/, '') : null;
-}
+export const dynamic = 'force-dynamic';
+import { backendFetch, getBackendUrl } from '@/lib/backend';
+
 
 export async function POST(req: NextRequest) {
   const backendUrl = getBackendUrl();
@@ -13,7 +11,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const body = await req.json();
-    const res = await fetch(`${backendUrl}/orders/create`, {
+    const res = await backendFetch(`${backendUrl}/orders/create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

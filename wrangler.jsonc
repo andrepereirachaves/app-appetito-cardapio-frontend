@@ -16,7 +16,18 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  // URL pública do núcleo de teste (não é segredo). O navegador chama
+  // /api/core/* neste Worker; o servidor repassa pelo binding abaixo.
+  // NEXT_PUBLIC_API_URL não é definida no build de propósito: sem ela,
+  // nenhum endereço fica embutido no bundle.
+  "vars": {
+    "BACKEND_URL": "https://appetito-nucleo-teste.appetito-app.workers.dev",
+    "API_URL": "https://appetito-nucleo-teste.appetito-app.workers.dev"
+  },
+  "services": [
+    { "binding": "NUCLEO", "service": "appetito-nucleo-teste" }
+  ]
   // Sem R2/Durable Objects de proposito nesta fase de teste (ver
   // open-next.config.ts): o cache incremental/ISR nao e persistente
   // entre isolates, mas nenhuma rota depende dele para funcionar.

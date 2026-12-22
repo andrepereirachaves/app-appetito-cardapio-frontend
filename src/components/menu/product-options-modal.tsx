@@ -41,7 +41,7 @@ export function ProductOptionsModal({ product, open, onClose }: Props) {
 
   const totalPrice = useMemo(() => {
     if (!product) return 0;
-    const base = selectedSize?.price ?? product.price;
+    const base = selectedSize?.price ?? product.promotional_price ?? product.price;
     const optionsTotal = Object.values(selectedOptions)
       .flat()
       .reduce((sum, o) => sum + (o.price_addition ?? 0), 0);
