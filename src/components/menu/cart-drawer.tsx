@@ -45,8 +45,8 @@ export function CartDrawer({ open, onClose }: Props) {
             >
               <ArrowLeft className="w-5 h-5 text-text-primary" />
             </button>
-            <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center">
-              <ShoppingBag className="w-4 h-4 text-amber-600" />
+            <div className="w-8 h-8 rounded-full bg-action-primary/10 flex items-center justify-center">
+              <ShoppingBag className="w-4 h-4 text-action-primary-text" />
             </div>
             <div>
               <h2 id="cart-drawer-title" className="text-base font-bold text-text-primary font-display">
@@ -71,7 +71,7 @@ export function CartDrawer({ open, onClose }: Props) {
           {items.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-text-muted gap-4 text-center px-4">
               <div className="w-16 h-16 rounded-full bg-surface-subtle flex items-center justify-center">
-                <ShoppingBag className="w-8 h-8 text-amber-600/60" />
+                <ShoppingBag className="w-8 h-8 text-action-primary-text/60" />
               </div>
               <div>
                 <p className="text-base font-bold text-text-primary font-display">Sua sacola está vazia</p>
@@ -79,7 +79,7 @@ export function CartDrawer({ open, onClose }: Props) {
               </div>
               <button
                 onClick={onClose}
-                className="mt-2 px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full text-xs font-bold transition-colors shadow-sm"
+                className="mt-2 px-6 py-2.5 bg-action-primary hover:bg-action-primary-hover text-text-on-brand rounded-full text-xs font-bold transition-colors shadow-sm"
               >
                 Voltar ao Cardápio
               </button>
@@ -153,7 +153,7 @@ export function CartDrawer({ open, onClose }: Props) {
             </div>
             <button
               onClick={handleCheckout}
-              className="w-full bg-action-strong text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all shadow-lg"
+              className="w-full bg-action-strong text-text-on-accent font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all shadow-lg"
             >
               Ir para o Checkout
             </button>

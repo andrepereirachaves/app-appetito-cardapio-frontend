@@ -1,0 +1,366 @@
+/*
+ * Aparência do cardápio: estrutura dos 10 layouts.
+ *
+ * As cores NÃO ficam aqui: vêm dos tokens do tema (variáveis CSS aplicadas
+ * no servidor em src/lib/appearance.ts). Este arquivo só define estrutura
+ * (posição, tamanho de foto, grade, raio, densidade) por classe de layout
+ * no contêiner raiz, usando os ganchos semânticos dos componentes
+ * (.menu-cover, .menu-tabs, .product-card, ...).
+ *
+ * Layout e tema são independentes: qualquer layout combina com qualquer tema.
+ */
+
+/* ─── Raiz ──────────────────────────────────────────────────────────────── */
+.appearance-root {
+  min-height: 100dvh;
+  background-color: hsl(var(--surface-page));
+  color: hsl(var(--text-primary));
+}
+
+/* Foco visível (o globals.css remove o outline; aqui ele volta com token). */
+.appearance-root :focus-visible {
+  outline: 2px solid hsl(var(--border-focus));
+  outline-offset: 2px;
+}
+
+/*
+ * Cabeçalho com cor própria (header_color): dentro dele, os tokens de
+ * texto são os derivados do fundo do cabeçalho, para continuar legível
+ * com qualquer cor de marca. O modal de perfil e o campo de busca têm
+ * fundo próprio e voltam aos tokens base.
+ */
+.appearance-root .menu-header {
+  --text-primary: var(--text-on-header);
+  --text-secondary: var(--text-on-header-muted);
+  --text-muted: var(--text-on-header-muted);
+  --action-primary-text: var(--action-primary-text-header);
+}
+.appearance-root .menu-header .menu-profile-modal,
+.appearance-root .menu-header .menu-search-input {
+  --text-primary: var(--text-primary-base);
+  --text-secondary: var(--text-secondary-base);
+  --text-muted: var(--text-muted-base);
+}
+
+/* Áreas direto sobre o fundo da página: texto derivado do fundo quando
+   o background_color personalizado apagaria o texto do tema. */
+.appearance-root .menu-announcement,
+.appearance-root .menu-search-summary,
+.appearance-root .menu-state-screen {
+  --text-primary: var(--text-on-page);
+  --text-secondary: var(--text-on-page-muted);
+  --text-muted: var(--text-on-page-muted);
+}
+
+/* Preço não quebra no meio nos cards estreitos em grade. */
+.appearance-root .product-card-price {
+  white-space: nowrap;
+}
+
+/* Estado vazio ocupa a linha inteira nos layouts em grade. */
+.appearance-root .menu-empty {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appearance-root .product-card-media img {
+    transition: none;
+  }
+}
+
+/* ─── layout-01 · Claro lateral ─────────────────────────────────────────── */
+/* Celular: lista de linhas (padrão). Tablet/desktop: trilho de categorias
+   à esquerda e produtos em duas colunas. */
+@media (min-width: 900px) {
+  .appearance-root.layout-01 .menu-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+  .appearance-root.layout-01 .menu-tabs-wrap {
+    position: sticky;
+    top: 0;
+    border-bottom: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .appearance-root.layout-01 .menu-tabs {
+    flex-direction: column;
+    overflow: visible;
+    padding-block: 1rem;
+  }
+  .appearance-root.layout-01 .menu-chip {
+    text-align: left;
+  }
+  .appearance-root.layout-01 .menu-main {
+    max-width: none;
+  }
+  .appearance-root.layout-01 .menu-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .appearance-root.layout-01 .menu-list > * + * {
+    margin-top: 0;
+  }
+}
+
+/* ─── layout-02 · Foto grande ───────────────────────────────────────────── */
+.appearance-root.layout-02 .menu-cover {
+  height: 19rem;
+}
+.appearance-root.layout-02 .menu-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+.appearance-root.layout-02 .menu-list > * + * {
+  margin-top: 0;
+}
+.appearance-root.layout-02 .product-card {
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.appearance-root.layout-02 .product-card-media {
+  order: -1;
+  width: 100%;
+  height: 11rem;
+  border-radius: 0;
+}
+.appearance-root.layout-02 .product-card-body {
+  padding: 0.875rem 1rem 1rem;
+}
+.appearance-root.layout-02 .product-card-title {
+  font-size: 1rem;
+}
+@media (min-width: 640px) {
+  .appearance-root.layout-02 .menu-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ─── layout-03 · Monte seu prato ───────────────────────────────────────── */
+/* Aproximação estrutural: linhas invertidas (foto à esquerda) com borda
+   tracejada; o passo a passo de acompanhamentos continua no modal de
+   opções do produto, que já existe. */
+.appearance-root.layout-03 .product-card {
+  flex-direction: row-reverse;
+  border: 2px dashed hsl(var(--action-primary) / 0.55);
+  border-radius: 1.25rem;
+}
+.appearance-root.layout-03 .product-card-media {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+.appearance-root.layout-03 .product-card-price {
+  color: hsl(var(--action-primary-text));
+}
+.appearance-root.layout-03 .menu-chip {
+  border-style: dashed;
+}
+
+/* ─── layout-04 · Azul da marca (estrutura arredondada) ─────────────────── */
+.appearance-root.layout-04 .product-card {
+  border-radius: 1.5rem;
+}
+.appearance-root.layout-04 .product-card-media {
+  border-radius: 1.125rem;
+}
+.appearance-root.layout-04 .menu-chip {
+  border-radius: 0.875rem;
+  padding: 0.625rem 1.125rem;
+}
+.appearance-root.layout-04 .menu-logo {
+  border-radius: 1.125rem;
+}
+.appearance-root.layout-04 .menu-cover {
+  border-radius: 0 0 1.75rem 1.75rem;
+}
+.appearance-root.layout-04 .cart-bar-button {
+  border-radius: 1.125rem;
+}
+
+/* ─── layout-05 · Sorveteria ────────────────────────────────────────────── */
+.appearance-root.layout-05 .menu-cover {
+  height: 14rem;
+}
+.appearance-root.layout-05 .menu-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.appearance-root.layout-05 .menu-list > * + * {
+  margin-top: 0;
+}
+.appearance-root.layout-05 .product-card {
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1.625rem 1.625rem 1rem 1rem;
+}
+.appearance-root.layout-05 .product-card-media {
+  order: -1;
+  width: 100%;
+  height: 9.375rem;
+  border-radius: 0;
+}
+.appearance-root.layout-05 .product-card-body {
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+
+/* ─── layout-06 · Lista prática ─────────────────────────────────────────── */
+.appearance-root.layout-06 .menu-cover {
+  display: none;
+}
+.appearance-root.layout-06 .menu-logo {
+  margin-top: 0.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.appearance-root.layout-06 .menu-list {
+  gap: 0.5rem;
+}
+.appearance-root.layout-06 .menu-list > * + * {
+  margin-top: 0.5rem;
+}
+.appearance-root.layout-06 .product-card {
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.appearance-root.layout-06 .product-card-media {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.625rem;
+}
+.appearance-root.layout-06 .product-card-desc {
+  display: none;
+}
+.appearance-root.layout-06 .menu-chip {
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+/* ─── layout-07 · Preto premium ─────────────────────────────────────────── */
+.appearance-root.layout-07 {
+  --font-display: Georgia, 'Times New Roman', serif;
+}
+.appearance-root.layout-07 .menu-main {
+  max-width: 40rem;
+}
+.appearance-root.layout-07 .menu-cover {
+  height: 15rem;
+}
+.appearance-root.layout-07 .product-card {
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  border: 1px solid hsl(var(--border-default));
+}
+.appearance-root.layout-07 .product-card-media {
+  order: -1;
+  width: 100%;
+  height: 11.875rem;
+  border-radius: 0;
+}
+.appearance-root.layout-07 .product-card-body {
+  padding: 1rem 1.125rem 1.125rem;
+}
+.appearance-root.layout-07 .product-card-title {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.9375rem;
+}
+.appearance-root.layout-07 .menu-chip,
+.appearance-root.layout-07 .product-card-add,
+.appearance-root.layout-07 .cart-bar-button {
+  border-radius: 0.25rem;
+}
+
+/* ─── layout-08 · Brasa ─────────────────────────────────────────────────── */
+.appearance-root.layout-08 .menu-cover {
+  height: 15rem;
+}
+.appearance-root.layout-08 .product-card {
+  border-radius: 1.125rem;
+  border-left: 5px solid hsl(var(--action-primary));
+}
+.appearance-root.layout-08 .product-card-media {
+  width: 7rem;
+  height: 7rem;
+}
+.appearance-root.layout-08 .product-card-price {
+  color: hsl(var(--action-strong));
+  font-size: 1.125rem;
+}
+
+/* ─── layout-09 · Promoções ─────────────────────────────────────────────── */
+.appearance-root.layout-09 .menu-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.appearance-root.layout-09 .menu-list > * + * {
+  margin-top: 0;
+}
+.appearance-root.layout-09 .product-card {
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid hsl(var(--action-strong));
+}
+.appearance-root.layout-09 .product-card-media {
+  order: -1;
+  width: 100%;
+  height: 7.75rem;
+  border-radius: 0;
+}
+.appearance-root.layout-09 .product-card-body {
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+.appearance-root.layout-09 .product-card-price {
+  color: hsl(var(--action-primary-text));
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.appearance-root.layout-09 .menu-chip {
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.appearance-root.layout-09 .cart-bar-button {
+  border-radius: 0.625rem;
+  text-transform: uppercase;
+}
+
+/* ─── layout-10 · Chef inteligente ──────────────────────────────────────── */
+/* Aproximação estrutural: busca em destaque e linhas refinadas; a sugestão
+   inteligente do modelo depende do robô de atendimento (fora deste PR). */
+.appearance-root.layout-10 .menu-search-input {
+  border: 2px solid hsl(var(--action-primary));
+  padding-block: 0.875rem;
+  border-radius: 1rem;
+}
+.appearance-root.layout-10 .product-card {
+  border-radius: 1.25rem;
+  border: 1px solid hsl(var(--action-primary) / 0.4);
+}
+.appearance-root.layout-10 .product-card-media {
+  width: 8.25rem;
+  height: 8.25rem;
+}
+@media (min-width: 760px) {
+  .appearance-root.layout-10 .menu-main {
+    max-width: 56rem;
+  }
+  .appearance-root.layout-10 .menu-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .appearance-root.layout-10 .menu-list > * + * {
+    margin-top: 0;
+  }
+}

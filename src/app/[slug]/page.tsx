@@ -43,7 +43,7 @@ export default function MenuPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-surface-page">
+      <div className="menu-state-screen min-h-[100dvh] flex items-center justify-center bg-surface-page">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-3 border-action-primary border-t-transparent animate-spin" />
           <p className="text-sm text-text-muted font-medium">Carregando cardápio...</p>
@@ -54,7 +54,7 @@ export default function MenuPage() {
 
   if (error || !data) {
     return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 p-8 bg-surface-page">
+      <div className="menu-state-screen min-h-[100dvh] flex flex-col items-center justify-center gap-4 p-8 bg-surface-page">
         <div className="w-16 h-16 rounded-full bg-surface-subtle flex items-center justify-center">
           <svg className="w-8 h-8 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -82,7 +82,7 @@ export default function MenuPage() {
   });
 
   return (
-    <div className="min-h-[100dvh] bg-surface-page pb-24">
+    <div className="menu-page min-h-[100dvh] bg-surface-page pb-24">
       <RestaurantHeader
         restaurant={restaurant}
         isOpen={isOpen}
@@ -91,16 +91,17 @@ export default function MenuPage() {
       />
 
       {restaurant.announcement && restaurant.announcement_active && (
-        <div className="bg-action-primary-subtle border-b border-action-primary/20">
+        <div className="menu-announcement bg-action-primary-subtle border-b border-action-primary/20">
           <div className="max-w-2xl mx-auto px-4 py-2.5">
-            <p className="text-xs font-medium text-text-on-brand text-center">
+            <p className="text-xs font-medium text-text-primary text-center">
               {restaurant.announcement}
             </p>
           </div>
         </div>
       )}
 
-      <div className="sticky top-0 z-20 bg-surface-page/95 backdrop-blur-sm border-b border-border-subtle">
+      <div className="menu-body">
+      <div className="menu-tabs-wrap sticky top-0 z-20 bg-surface-page/95 backdrop-blur-sm border-b border-border-subtle">
         <div className="max-w-2xl mx-auto">
           <CategoryTabs
             categories={categories}
@@ -110,32 +111,32 @@ export default function MenuPage() {
         </div>
       </div>
 
-      <main className="max-w-2xl mx-auto">
+      <main className="menu-main max-w-2xl mx-auto">
         {searchQuery.trim() && (
-          <div className="px-4 pt-3 flex items-center justify-between">
+          <div className="menu-search-summary px-4 pt-3 flex items-center justify-between">
             <span className="text-xs text-text-secondary font-medium">
               Buscando por &ldquo;<strong className="text-text-primary">{searchQuery}</strong>&rdquo; ({filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'itens'})
             </span>
             <button
               onClick={() => setSearchQuery('')}
-              className="text-xs font-bold text-amber-700 hover:underline"
+              className="text-xs font-bold text-action-primary-text hover:underline"
             >
               Limpar busca
             </button>
           </div>
         )}
 
-        <div className="px-4 space-y-3 pt-4">
+        <div className="menu-list px-4 space-y-3 pt-4">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} onRequestCustomize={setModalProduct} />
           ))}
           {filteredProducts.length === 0 && (
-            <div className="text-center py-12 bg-surface-card rounded-2xl border border-border-subtle my-4">
+            <div className="menu-empty text-center py-12 bg-surface-card rounded-2xl border border-border-subtle my-4">
               <p className="text-text-muted text-sm font-medium">Nenhum produto encontrado.</p>
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="mt-2 text-xs font-bold text-amber-600 hover:underline"
+                  className="mt-2 text-xs font-bold text-action-primary-text hover:underline"
                 >
                   Limpar busca e ver todos
                 </button>
@@ -144,6 +145,7 @@ export default function MenuPage() {
           )}
         </div>
       </main>
+      </div>
 
       <CartFloatingButton onOpenCart={() => setCartOpen(true)} />
 

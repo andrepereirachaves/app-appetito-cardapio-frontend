@@ -80,9 +80,9 @@ export function RestaurantHeader({
   });
 
   return (
-    <header className="relative bg-surface-card shadow-xs">
+    <header className="menu-header relative bg-surface-header shadow-xs">
       {/* Cover Image */}
-      <div className="relative h-44 sm:h-52 bg-surface-subtle overflow-hidden">
+      <div className="menu-cover relative h-44 sm:h-52 bg-surface-subtle overflow-hidden">
         {restaurant.cover_image ? (
           <img
             src={restaurant.cover_image}
@@ -90,19 +90,19 @@ export function RestaurantHeader({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-amber-600/30 to-amber-950/80 flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-action-primary/40 to-action-strong/80 flex items-center justify-center">
             <Store className="w-16 h-16 text-white/30" />
           </div>
         )}
       </div>
 
       {/* Main Info Row (Overlapping Logo + Name + Action Buttons) */}
-      <div className="max-w-2xl mx-auto px-4 relative z-10 bg-surface-card">
+      <div className="max-w-2xl mx-auto px-4 relative z-10 bg-surface-header">
         <div className="flex items-center justify-between py-2">
           {/* Logo + Name */}
           <div className="flex items-center gap-3 min-w-0">
             {/* Round Avatar Logo - Overlaps cover banner */}
-            <div className="-mt-10 sm:-mt-12 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-white shadow-md bg-surface-card flex items-center justify-center overflow-hidden shrink-0 z-20">
+            <div className="menu-logo -mt-10 sm:-mt-12 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-surface-header shadow-md bg-surface-card flex items-center justify-center overflow-hidden shrink-0 z-20">
               {restaurant.logo ? (
                 <img
                   src={restaurant.logo}
@@ -110,7 +110,7 @@ export function RestaurantHeader({
                   className="w-full h-full object-cover rounded-full"
                 />
               ) : (
-                <div className="w-full h-full bg-amber-500 text-white font-extrabold text-xl sm:text-2xl flex items-center justify-center font-display uppercase">
+                <div className="w-full h-full bg-action-primary text-text-on-brand font-extrabold text-xl sm:text-2xl flex items-center justify-center font-display uppercase">
                   {restaurant.name.charAt(0)}
                 </div>
               )}
@@ -135,8 +135,8 @@ export function RestaurantHeader({
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${
                 isSearchOpen || searchQuery
-                  ? 'bg-amber-500 text-white shadow-sm'
-                  : 'bg-amber-100/70 hover:bg-amber-200/80 text-amber-800'
+                  ? 'bg-action-primary text-text-on-brand shadow-sm'
+                  : 'bg-action-primary-subtle hover:bg-action-primary/25 text-action-primary-text'
               }`}
               title="Buscar no cardápio"
               aria-label="Buscar no cardápio"
@@ -146,12 +146,12 @@ export function RestaurantHeader({
 
             <button
               onClick={handleShare}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-100/70 hover:bg-amber-200/80 text-amber-800 flex items-center justify-center transition-colors relative"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-action-primary-subtle hover:bg-action-primary/25 text-action-primary-text flex items-center justify-center transition-colors relative"
               title="Compartilhar cardápio"
               aria-label="Compartilhar cardápio"
             >
               {copied ? (
-                <Check className="w-4 h-4 text-emerald-700" />
+                <Check className="w-4 h-4 text-status-success" />
               ) : (
                 <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               )}
@@ -162,7 +162,7 @@ export function RestaurantHeader({
         {/* Copy toast feedback */}
         {copied && (
           <div className="pb-2 text-center">
-            <span className="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-medium animate-fade-in">
+            <span className="text-xs bg-status-success/10 text-status-success px-3 py-1 rounded-full font-medium animate-fade-in">
               Link copiado para a área de transferência!
             </span>
           </div>
@@ -178,7 +178,7 @@ export function RestaurantHeader({
                 value={searchQuery}
                 onChange={(e) => onSearchChange?.(e.target.value)}
                 placeholder="Buscar item no cardápio..."
-                className="w-full pl-9 pr-9 py-2 bg-surface-subtle border border-border-default rounded-xl text-xs sm:text-sm text-text-primary focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="menu-search-input w-full pl-9 pr-9 py-2 bg-surface-subtle border border-border-default rounded-xl text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-action-primary"
                 autoFocus
               />
               {searchQuery && (
@@ -197,7 +197,7 @@ export function RestaurantHeader({
       {/* Red/Green Status Bar Banner */}
       <div
         className={`w-full py-2.5 px-4 text-white text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors ${
-          isOpen ? 'bg-emerald-800' : 'bg-[#b02a2a]'
+          isOpen ? 'bg-status-success' : 'bg-status-error'
         }`}
       >
         <div className="max-w-2xl mx-auto w-full flex items-center justify-between">
@@ -206,13 +206,13 @@ export function RestaurantHeader({
       </div>
 
       {/* Minimum Order & Store Profile Row */}
-      <div className="bg-surface-card border-b border-border-subtle">
+      <div className="bg-surface-header border-b border-border-subtle">
         <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between text-xs text-text-secondary">
           <span>Pedido mín. {formattedMinOrder}</span>
 
           <button
             onClick={() => setIsProfileModalOpen(true)}
-            className="font-bold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-1 transition-colors cursor-pointer"
+            className="font-bold text-action-primary-text hover:opacity-80 hover:underline flex items-center gap-1 transition-colors cursor-pointer"
           >
             Perfil da loja
           </button>
@@ -227,7 +227,7 @@ export function RestaurantHeader({
             role="dialog"
             aria-modal="true"
             aria-labelledby="restaurant-profile-title"
-            className="bg-surface-card rounded-2xl max-w-md w-full p-5 shadow-xl relative animate-scale-in border border-border-subtle z-10"
+            className="menu-profile-modal bg-surface-card rounded-2xl max-w-md w-full p-5 shadow-xl relative animate-scale-in border border-border-subtle z-10"
           >
             <button
               onClick={() => setIsProfileModalOpen(false)}
@@ -237,7 +237,7 @@ export function RestaurantHeader({
             </button>
 
             <div className="flex items-center gap-3 mb-4 pr-6">
-              <div className="w-14 h-14 rounded-full border-2 border-amber-500/20 overflow-hidden shrink-0 bg-surface-subtle flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full border-2 border-action-primary/25 overflow-hidden shrink-0 bg-surface-subtle flex items-center justify-center">
                 {restaurant.logo ? (
                   <img
                     src={restaurant.logo}
@@ -245,7 +245,7 @@ export function RestaurantHeader({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-amber-600 font-bold text-lg">
+                  <span className="text-action-primary-text font-bold text-lg">
                     {restaurant.name.charAt(0)}
                   </span>
                 )}
@@ -263,7 +263,7 @@ export function RestaurantHeader({
             <div className="space-y-3 text-xs divide-y divide-border-subtle">
               {restaurant.address && (
                 <div className="pt-2 flex items-start gap-2 text-text-secondary">
-                  <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-action-primary-text shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold block text-text-primary">Endereço</span>
                     {restaurant.address}
@@ -273,7 +273,7 @@ export function RestaurantHeader({
 
               {restaurant.delivery_info?.delivery_time && (
                 <div className="pt-2 flex items-start gap-2 text-text-secondary">
-                  <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <Clock className="w-4 h-4 text-action-primary-text shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold block text-text-primary">Tempo de entrega</span>
                     {restaurant.delivery_info.delivery_time}
@@ -316,7 +316,7 @@ export function RestaurantHeader({
             <div className="mt-5 pt-3 border-t border-border-subtle flex justify-end">
               <button
                 onClick={() => setIsProfileModalOpen(false)}
-                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-xs transition-colors"
+                className="px-4 py-2 bg-action-primary hover:bg-action-primary-hover text-text-on-brand font-semibold rounded-xl text-xs transition-colors"
               >
                 Fechar
               </button>

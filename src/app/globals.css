@@ -48,6 +48,7 @@
     --text-muted: 0 0% 60%;
     --text-on-dark: 0 0% 100%;
     --text-on-brand: 0 0% 13%;
+    --text-on-accent: 0 0% 100%;
 
     /* Surfaces */
     --surface-page: 0 0% 96%;
@@ -55,11 +56,14 @@
     --surface-card: 0 0% 100%;
     --surface-subtle: 0 0% 95%;
     --surface-elevated: 0 0% 100%;
+    --surface-header: 0 0% 100%;
 
     /* Actions — Amarelo Dourado (#FFC72E) + Vermelho McDonald's (#DA291C) */
     --action-primary: 44 100% 59%;
     --action-primary-hover: 44 100% 52%;
     --action-primary-active: 44 100% 45%;
+    --action-primary-subtle: 44 100% 92%;
+    --action-primary-text: 36 100% 32%;
     --action-secondary: 0 0% 96%;
     --action-strong: 4 77% 48%;
     --action-strong-hover: 4 77% 40%;
@@ -123,10 +127,13 @@
     --surface-card: 220 13% 13%;
     --surface-subtle: 220 13% 16%;
     --surface-elevated: 220 13% 18%;
+    --surface-header: 220 13% 13%;
 
     --action-primary: 44 100% 59%;
     --action-primary-hover: 44 100% 65%;
     --action-primary-active: 44 100% 70%;
+    --action-primary-subtle: 44 60% 18%;
+    --action-primary-text: 44 100% 72%;
     --action-secondary: 220 13% 16%;
     --action-strong: 4 77% 48%;
     --action-strong-hover: 4 77% 56%;

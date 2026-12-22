@@ -103,7 +103,7 @@ export default function OrderPage() {
             className="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-surface-subtle hover:bg-surface-section text-text-primary text-xs font-bold transition-colors"
             title="Voltar para o cardápio"
           >
-            <ArrowLeft className="w-4 h-4 text-amber-600" />
+            <ArrowLeft className="w-4 h-4 text-action-primary-text" />
             <span>Voltar ao Cardápio</span>
           </Link>
           <h1 className="text-base sm:text-lg font-extrabold text-text-primary font-display">
@@ -286,7 +286,7 @@ export default function OrderPage() {
         {/* CTA */}
         <Link
           href={`/${slug}`}
-          className="block w-full text-center bg-action-strong text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all shadow-lg flex items-center justify-center gap-2"
+          className="block w-full text-center bg-action-strong text-text-on-accent font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all shadow-lg flex items-center justify-center gap-2"
         >
           <RotateCcw className="w-4 h-4" />
           Fazer novo pedido

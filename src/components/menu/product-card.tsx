@@ -17,12 +17,12 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
   return (
     <button
       onClick={() => onRequestCustomize(product)}
-      className="w-full bg-surface-card rounded-xl shadow-card p-3 flex gap-3 text-left hover:shadow-card-hover transition-shadow duration-200 group"
+      className="product-card w-full bg-surface-card rounded-xl shadow-card p-3 flex gap-3 text-left hover:shadow-card-hover transition-shadow duration-200 group"
     >
       {/* Text */}
-      <div className="flex-1 min-w-0 py-0.5">
+      <div className="product-card-body flex-1 min-w-0 py-0.5">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-text-primary font-display line-clamp-2">
+          <h3 className="product-card-title text-sm font-bold text-text-primary font-display line-clamp-2">
             {product.name}
           </h3>
           {product.product_type === 'featured' && (
@@ -33,13 +33,13 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
         </div>
 
         {product.description && (
-          <p className="text-xs text-text-muted mt-0.5 line-clamp-2">
+          <p className="product-card-desc text-xs text-text-muted mt-0.5 line-clamp-2">
             {product.description}
           </p>
         )}
 
         <div className="flex items-baseline gap-2 mt-2">
-          <span className="text-base font-extrabold text-text-primary font-display">
+          <span className="product-card-price text-base font-extrabold text-text-primary font-display">
             R$ {basePrice.toFixed(2).replace('.', ',')}
           </span>
           {product.promotional_price && (
@@ -50,14 +50,14 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
         </div>
 
         {hasOptions && (
-          <p className="text-[11px] text-action-primary font-semibold mt-1">
+          <p className="text-[11px] text-action-primary-text font-semibold mt-1">
             Toque para personalizar
           </p>
         )}
       </div>
 
       {/* Image */}
-      <div className="relative w-24 h-24 rounded-xl bg-surface-subtle overflow-hidden shrink-0">
+      <div className="product-card-media relative w-24 h-24 rounded-xl bg-surface-subtle overflow-hidden shrink-0">
         {product.image_url ? (
           <img
             src={product.image_url}
@@ -71,7 +71,7 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
         )}
 
         {/* Add button */}
-        <div className="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-action-primary text-text-on-brand flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-200">
+        <div className="product-card-add absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-action-primary text-text-on-brand flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-200">
           <Plus className="w-4 h-4" strokeWidth={3} />
         </div>
       </div>
