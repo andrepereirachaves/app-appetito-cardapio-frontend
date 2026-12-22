@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/use-cart-store';
 import { createOrder, validateCoupon, fetchRestaurantInfo } from '@/lib/api';
 import { formatCurrencyBRL } from '@/lib/format';
+import { getStoreStatus } from '@/lib/opening-hours';
 import Link from 'next/link';
 import type { Restaurant } from '@/lib/types';
 import {
@@ -81,6 +82,9 @@ export default function CheckoutPage() {
     fetchRestaurantInfo(slug).then(setRestaurant).catch(() => {});
   }, [slug]);
 
+  const storeStatus = restaurant ? getStoreStatus(restaurant) : null;
+  const orderingDisabled = Boolean(storeStatus?.known && !storeStatus.isOpen);
+
   const subtotal = getCartTotal();
   const deliveryFee = form.type === 'delivery' ? (restaurant?.delivery_info?.delivery_fee ?? 0) : 0;
   const discount = couponResult?.discount_amount ?? 0;
@@ -109,6 +113,10 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (items.length === 0 || loading) return;
     setSubmitError('');
+    if (orderingDisabled) {
+      setSubmitError('A loja está fechada no momento e não está aceitando pedidos.');
+      return;
+    }
 
     // Validação no cliente antes de enviar (o botão fica fora do <form>,
     // então o required do HTML sozinho não barrava — defeito do BDD).
@@ -517,6 +525,13 @@ export default function CheckoutPage() {
           </p>
 
           {/* CTA */}
+          {orderingDisabled && (
+            <p role="alert" className="text-sm font-medium text-status-error bg-status-error/10 rounded-xl px-3 py-2.5">
+              Estamos fechados no momento e não estamos aceitando pedidos.
+              {storeStatus?.label ? ` ${storeStatus.label}.` : ''} Seu carrinho fica
+              guardado para quando a loja abrir.
+            </p>
+          )}
           {submitError && (
             <p role="alert" className="text-sm font-medium text-status-error bg-status-error/10 rounded-xl px-3 py-2.5">
               {submitError}
@@ -525,11 +540,13 @@ export default function CheckoutPage() {
           <button
             type="submit"
             form="checkout-form"
-            disabled={loading}
+            disabled={loading || orderingDisabled}
             className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
           >
-            {loading
-              ? 'Enviando...'
+            {orderingDisabled
+              ? 'Loja fechada — pedidos pausados'
+              : loading
+                ? 'Enviando...'
               : form.payment_method === 'pix'
                 ? `Gerar PIX — ${formatCurrencyBRL(total)}`
                 : `Confirmar Pedido — ${formatCurrencyBRL(total)}`}

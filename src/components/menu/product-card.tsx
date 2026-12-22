@@ -6,9 +6,11 @@ import { Plus } from 'lucide-react';
 interface ProductCardProps {
   product: Product;
   onRequestCustomize: (product: Product) => void;
+  /** Loja fechada: pode ver o item, mas não adicionar (pedidos pausados). */
+  orderingDisabled?: boolean;
 }
 
-export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
+export function ProductCard({ product, onRequestCustomize, orderingDisabled }: ProductCardProps) {
   const hasOptions =
     product.sizes?.length > 0 || product.option_groups?.length > 0;
 
@@ -49,11 +51,15 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
           )}
         </div>
 
-        {hasOptions && (
+        {orderingDisabled ? (
+          <p className="text-[11px] text-status-error font-semibold mt-1">
+            Loja fechada — pedidos pausados
+          </p>
+        ) : hasOptions ? (
           <p className="text-[11px] text-action-primary-text font-semibold mt-1">
             Toque para personalizar
           </p>
-        )}
+        ) : null}
       </div>
 
       {/* Image */}
@@ -71,7 +77,7 @@ export function ProductCard({ product, onRequestCustomize }: ProductCardProps) {
         )}
 
         {/* Add button */}
-        <div className="product-card-add absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-action-primary text-text-on-brand flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-200">
+        <div className={`product-card-add absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center shadow-sm transition-transform duration-200 ${orderingDisabled ? 'bg-surface-subtle text-text-muted' : 'bg-action-primary text-text-on-brand group-hover:scale-110'}`}>
           <Plus className="w-4 h-4" strokeWidth={3} />
         </div>
       </div>

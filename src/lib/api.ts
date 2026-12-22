@@ -10,9 +10,47 @@ function getApiBase(): string {
   return raw ? raw.replace(/\/+$/, '') : '/api/core';
 }
 
+// Erros exibidos ao cliente são sempre em pt-BR (BDD 22/12/2026): o
+// núcleo ainda devolve alguns `detail` em inglês ("Restaurant not
+// found", "Restaurant subscription suspended", validações do FastAPI).
+// Detalhe já em pt-BR é preservado; inglês conhecido é traduzido e o
+// restante cai na mensagem genérica da operação, sem vazar texto técnico.
+const DETAIL_TRANSLATIONS: Array<[RegExp, string]> = [
+  [/restaurant not found/i, 'Restaurante não encontrado. Confira o link do cardápio.'],
+  [/subscription suspended|subscription.*past due/i,
+   'Este restaurante está temporariamente indisponível para pedidos.'],
+  [/order not found/i, 'Pedido não encontrado.'],
+  [/coupon/i, 'Cupom inválido ou indisponível para este pedido.'],
+  [/payment provider|pix.*unavailable|charge not found/i,
+   'Cobrança Pix indisponível no momento. Tente novamente.'],
+  [/closed|outside.*hours|not accepting orders/i,
+   'A loja está fechada no momento e não está aceitando pedidos.'],
+  [/invalid|required|missing|unprocessable/i,
+   'Confira os dados informados e tente novamente.'],
+  [/unauthorized|forbidden|not authenticated/i,
+   'Não foi possível validar este acesso. Reabra o link original.'],
+  [/unavailable|internal|error/i, 'Serviço indisponível no momento. Tente novamente.'],
+];
+
+const ENGLISH_HINT =
+  /\b(the|not|found|invalid|required|error|failed|unavailable|missing|must|should)\b/i;
+const PORTUGUESE_HINT =
+  /[ãõçáéíóúâêôà]|\b(não|informe|confira|tente|pedido|loja|cupom|endereço|válido|indisponível)\b/i;
+
+export function translateDetail(detail: unknown, fallback: string): string {
+  if (typeof detail !== 'string' || !detail.trim()) return fallback;
+  for (const [pattern, translated] of DETAIL_TRANSLATIONS) {
+    if (pattern.test(detail)) return translated;
+  }
+  if (PORTUGUESE_HINT.test(detail)) return detail;
+  if (ENGLISH_HINT.test(detail)) return fallback;
+  return detail;
+}
+
 async function detailOf(res: Response, fallback: string): Promise<string> {
   const body = await res.json().catch(() => ({}));
-  return typeof body?.detail === 'string' && body.detail ? body.detail : fallback;
+  // Validação do FastAPI vem como lista de objetos: nunca exibir cru.
+  return translateDetail(body?.detail, fallback);
 }
 
 // O backend protege a leitura do pedido com um token assinado devolvido
@@ -103,7 +141,7 @@ async function pixRequest(path: string, init?: RequestInit): Promise<PixCharge |
   if (res.status === 404) return null;
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    const error = new Error(body.detail || 'Não foi possível consultar a cobrança Pix') as Error & { status: number };
+    const error = new Error(translateDetail(body.detail, 'Não foi possível consultar a cobrança Pix')) as Error & { status: number };
     error.status = res.status;
     throw error;
   }
@@ -140,9 +178,7 @@ export async function validateCoupon(code: string, restaurantId: string, orderVa
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body?.valid === false) {
     throw new Error(
-      typeof body?.detail === 'string' && body.detail
-        ? body.detail
-        : 'Cupom inválido ou indisponível para este pedido.',
+      translateDetail(body?.detail, 'Cupom inválido ou indisponível para este pedido.'),
     );
   }
   return body;
