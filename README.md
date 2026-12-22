@@ -60,3 +60,37 @@ docker compose up --build
 - Componentes legados de mock e arquivos do AI Studio foram removidos por
   não serem alcançados por nenhuma rota ativa (`src/app`). O histórico do
   Git preserva a versão anterior.
+
+## Cloudflare Workers (teste, via OpenNext)
+
+Hospedagem de teste com `@opennextjs/cloudflare` + `wrangler`
+(devDependencies). O Worker se chama `appetito-cardapio-teste`
+(`wrangler.jsonc`); o Docker/standalone acima continua valendo.
+
+```bash
+npm run cf:build     # next build + adaptacao OpenNext em .open-next/
+npm run cf:preview   # build + preview local no workerd (wrangler dev)
+npm run cf:dry-run   # build + wrangler deploy --dry-run (sem publicar)
+npm run cf:deploy    # build + deploy real (exige login Cloudflare)
+```
+
+Variáveis (só nomes; nenhum valor real no repositório):
+
+| Variável | Quando | Observação |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | build | Embutida no bundle do navegador: precisa existir **antes** do `cf:build`/`cf:deploy`, não adianta só criar no painel do Worker depois. |
+| `IMAGE_REMOTE_HOSTS` | build | Opcional; lida no build pelo `next.config.mjs`. |
+| `BACKEND_URL` | runtime do Worker | API routes do servidor; configurar como variável/secret do Worker. Se vazia, usa `NEXT_PUBLIC_API_URL`. |
+| `API_URL` | runtime do Worker | Busca de aparência no servidor; se vazia, usa `NEXT_PUBLIC_API_URL`. |
+
+Limites e decisões desta fase de teste:
+
+- **Sem R2**: `open-next.config.ts` não configura cache incremental, então
+  os `revalidate` (aparência 30s, catálogo 60s) não persistem entre
+  isolates. Nada quebra, mas o núcleo recebe mais buscas. Para produção,
+  avaliar o cache incremental em R2.
+- **Imagens sem otimização** (`images.unoptimized`): a otimização no
+  Workers exigiria o binding Images (pago). Hoje o cardápio usa `<img>`
+  puro, sem `next/image`, então a tela não muda.
+- **Tamanho do Worker**: o plano gratuito aceita até 3 MiB gzip. Confira
+  o tamanho reportado pelo `cf:dry-run` a cada mudança grande.
