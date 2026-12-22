@@ -11,7 +11,7 @@ export async function GET(
   const { slug } = await params;
   const backendUrl = getBackendUrl();
   if (!backendUrl) {
-    return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
+    return NextResponse.json({ error: 'Serviço indisponível no momento. Tente novamente.' }, { status: 503 });
   }
   try {
     const res = await backendFetch(`${backendUrl}/catalog/${encodeURIComponent(slug)}`, {
@@ -26,6 +26,6 @@ export async function GET(
       headers,
     });
   } catch {
-    return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
+    return NextResponse.json({ error: 'Serviço indisponível no momento. Tente novamente.' }, { status: 503 });
   }
 }

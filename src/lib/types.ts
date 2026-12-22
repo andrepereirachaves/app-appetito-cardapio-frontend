@@ -15,7 +15,16 @@ export interface Restaurant {
   font_family?: string | null;
   tagline?: string | null;
   address?: string | null;
-  opening_hours?: Record<string, { open: string; close: string }>;
+  // Horário: o núcleo hoje só expõe delivery_info.working_hours (texto).
+  // Estes campos são consumidos quando o núcleo passar a expô-los
+  // (ver docs/horario-funcionamento.md).
+  opening_hours?:
+    | Record<string, { open: string; close: string } | string | null>
+    | Array<{ day_of_week: number; open: string; close: string }>;
+  is_open?: boolean;
+  open_now?: boolean;
+  accepting_orders?: boolean;
+  timezone?: string | null;
   announcement?: string | null;
   announcement_active?: boolean;
 }

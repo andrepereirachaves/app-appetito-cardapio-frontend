@@ -8,6 +8,7 @@ import { useModalNav } from '@/hooks/use-modal-nav';
 interface RestaurantHeaderProps {
   restaurant: Restaurant;
   isOpen: boolean;
+  statusLabel?: string;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
 }
@@ -15,6 +16,7 @@ interface RestaurantHeaderProps {
 export function RestaurantHeader({
   restaurant,
   isOpen,
+  statusLabel,
   searchQuery = '',
   onSearchChange,
 }: RestaurantHeaderProps) {
@@ -51,6 +53,7 @@ export function RestaurantHeader({
   };
 
   const getStatusText = () => {
+    if (statusLabel) return statusLabel;
     if (isOpen) {
       return 'Loja aberta';
     }
@@ -61,9 +64,11 @@ export function RestaurantHeader({
 
     const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
     const today = dayNames[new Date().getDay()];
-    const todayHours = restaurant.opening_hours[today];
+    const todayHours = Array.isArray(restaurant.opening_hours)
+      ? undefined
+      : restaurant.opening_hours[today];
 
-    if (todayHours?.open) {
+    if (todayHours && typeof todayHours === 'object' && todayHours.open) {
       const openFormatted = todayHours.open.endsWith(':00')
         ? todayHours.open.slice(0, -3) + 'h'
         : todayHours.open;
@@ -281,13 +286,26 @@ export function RestaurantHeader({
                 </div>
               )}
 
+              {!restaurant.opening_hours && restaurant.delivery_info?.working_hours && (
+                <div className="pt-2 flex items-start gap-2 text-text-secondary">
+                  <Clock className="w-4 h-4 text-action-primary-text shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold block text-text-primary">Horário de funcionamento</span>
+                    {restaurant.delivery_info.working_hours}
+                  </div>
+                </div>
+              )}
+
               {restaurant.opening_hours && (
                 <div className="pt-2">
                   <span className="font-semibold block text-text-primary mb-1.5">
                     Horários de Funcionamento
                   </span>
                   <div className="space-y-1 bg-surface-subtle p-2.5 rounded-lg">
-                    {Object.entries(restaurant.opening_hours).map(([day, hours]) => {
+                    {Object.entries(Array.isArray(restaurant.opening_hours) ? {} : restaurant.opening_hours)
+                      .filter((entry): entry is [string, { open: string; close: string }] =>
+                        typeof entry[1] === 'object' && entry[1] !== null)
+                      .map(([day, hours]) => {
                       const dayLabel =
                         {
                           seg: 'Segunda-feira',

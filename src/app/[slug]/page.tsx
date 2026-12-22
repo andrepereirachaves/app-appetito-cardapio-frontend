@@ -13,6 +13,7 @@ import { CartFloatingButton } from '@/components/menu/cart-floating-button';
 import { ProductOptionsModal } from '@/components/menu/product-options-modal';
 import { CartDrawer } from '@/components/menu/cart-drawer';
 import { StoreClosed } from '@/components/menu/store-closed';
+import { getStoreStatus } from '@/lib/opening-hours';
 
 export default function MenuPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -70,7 +71,9 @@ export default function MenuPage() {
 
   const { restaurant, categories, products } = data;
 
-  const isOpen = checkIsOpen(restaurant.opening_hours);
+  const storeStatus = getStoreStatus(restaurant);
+  const isOpen = storeStatus.isOpen;
+  const orderingDisabled = storeStatus.known && !storeStatus.isOpen;
 
   const searching = searchQuery.trim().length > 0;
   const filteredProducts = products.filter((p) => {
@@ -92,9 +95,22 @@ export default function MenuPage() {
       <RestaurantHeader
         restaurant={restaurant}
         isOpen={isOpen}
+        statusLabel={storeStatus.known ? storeStatus.label : undefined}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
+
+      {orderingDisabled && (
+        <div role="alert" className="bg-status-error/10 border-b border-status-error/20">
+          <div className="max-w-2xl mx-auto px-4 py-2.5">
+            <p className="text-xs font-semibold text-status-error text-center">
+              Estamos fechados no momento e não estamos aceitando pedidos.
+              {storeStatus.todayLabel ? ` Horário de hoje: ${storeStatus.todayLabel}.` : ''}
+              {' '}Você ainda pode ver o cardápio e os preços.
+            </p>
+          </div>
+        </div>
+      )}
 
       {restaurant.announcement && restaurant.announcement_active && (
         <div className="menu-announcement bg-action-primary-subtle border-b border-action-primary/20">
@@ -134,7 +150,7 @@ export default function MenuPage() {
 
         <div className="menu-list px-4 space-y-3 pt-4">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} onRequestCustomize={setModalProduct} />
+            <ProductCard key={product.id} product={product} onRequestCustomize={setModalProduct} orderingDisabled={orderingDisabled} />
           ))}
           {filteredProducts.length === 0 && (
             <div className="menu-empty text-center py-12 bg-surface-card rounded-2xl border border-border-subtle my-4">
@@ -159,36 +175,17 @@ export default function MenuPage() {
         product={modalProduct}
         open={modalProduct !== null}
         onClose={() => setModalProduct(null)}
+        orderingDisabled={orderingDisabled}
       />
 
       <CartDrawer
         open={cartOpen}
         onClose={() => setCartOpen(false)}
+        orderingDisabled={orderingDisabled}
       />
 
-      {!isOpen && <StoreClosed restaurant={restaurant} />}
+      {orderingDisabled && <StoreClosed restaurant={restaurant} status={storeStatus} />}
     </div>
   );
 }
 
-function checkIsOpen(
-  hours?: Record<string, { open: string; close: string }>
-): boolean {
-  if (!hours) return true;
-
-  const now = new Date();
-  const dayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-  const today = dayNames[now.getDay()];
-  const todayHours = hours[today];
-
-  if (!todayHours) return false;
-
-  const [openH, openM] = todayHours.open.split(':').map(Number);
-  const [closeH, closeM] = todayHours.close.split(':').map(Number);
-
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const openMinutes = openH * 60 + openM;
-  const closeMinutes = closeH * 60 + closeM;
-
-  return currentMinutes >= openMinutes && currentMinutes <= closeMinutes;
-}

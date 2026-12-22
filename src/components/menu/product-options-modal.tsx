@@ -11,9 +11,10 @@ interface Props {
   product: Product | null;
   open: boolean;
   onClose: () => void;
+  orderingDisabled?: boolean;
 }
 
-export function ProductOptionsModal({ product, open, onClose }: Props) {
+export function ProductOptionsModal({ product, open, onClose, orderingDisabled }: Props) {
   const addItem = useCartStore((s) => s.addItem);
 
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(null);
@@ -284,10 +285,10 @@ export function ProductOptionsModal({ product, open, onClose }: Props) {
           {/* Add button */}
           <button
             onClick={handleAdd}
-            disabled={!isValid}
+            disabled={!isValid || orderingDisabled}
             className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
           >
-            Adicionar — {formatCurrencyBRL(totalPrice)}
+            {orderingDisabled ? 'Loja fechada — pedidos pausados' : `Adicionar — ${formatCurrencyBRL(totalPrice)}`}
           </button>
         </div>
       </div>

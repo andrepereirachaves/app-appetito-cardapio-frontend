@@ -137,7 +137,9 @@ test('falha de cobrança permite nova tentativa sem duplicar o pedido', async ({
   });
 
   await page.goto(`/loja-teste/order/${orderId}`);
-  await expect(page.getByText('Payment provider unavailable')).toBeVisible();
+  // Erro do provedor em inglês não vaza para o cliente (pt-BR).
+  await expect(page.getByText('Cobrança Pix indisponível no momento. Tente novamente.')).toBeVisible();
+  await expect(page.getByText('Payment provider unavailable')).toHaveCount(0);
   await page.getByRole('button', { name: 'Tentar gerar cobrança novamente' }).click();
   await expect(page.getByRole('img', { name: 'QR Code para pagamento Pix' })).toBeVisible();
   expect(createCalls).toBe(2);

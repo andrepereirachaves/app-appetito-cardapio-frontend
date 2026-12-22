@@ -9,9 +9,10 @@ import { X, Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
 interface Props {
   open: boolean;
   onClose: () => void;
+  orderingDisabled?: boolean;
 }
 
-export function CartDrawer({ open, onClose }: Props) {
+export function CartDrawer({ open, onClose, orderingDisabled }: Props) {
   const router = useRouter();
   const { slug } = useParams<{ slug: string }>();
   const { items, updateItemQuantity, removeItem, getCartTotal } = useCartStore();
@@ -20,6 +21,7 @@ export function CartDrawer({ open, onClose }: Props) {
   const { closeForNavigation } = useModalNav(open, onClose);
 
   const handleCheckout = () => {
+    if (orderingDisabled) return;
     closeForNavigation();
     router.push(`/${slug}/checkout`);
   };
@@ -153,9 +155,10 @@ export function CartDrawer({ open, onClose }: Props) {
             </div>
             <button
               onClick={handleCheckout}
-              className="w-full bg-action-strong text-text-on-accent font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all shadow-lg"
+              disabled={orderingDisabled}
+              className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
             >
-              Ir para o Checkout
+              {orderingDisabled ? 'Loja fechada — pedidos pausados' : 'Ir para o Checkout'}
             </button>
           </div>
         )}

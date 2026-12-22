@@ -7,7 +7,7 @@ import { backendFetch, getBackendUrl } from '@/lib/backend';
 export async function POST(req: NextRequest) {
   const backendUrl = getBackendUrl();
   if (!backendUrl) {
-    return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
+    return NextResponse.json({ error: 'Serviço indisponível no momento. Tente novamente.' }, { status: 503 });
   }
   try {
     const body = await req.json();
@@ -25,6 +25,6 @@ export async function POST(req: NextRequest) {
       headers,
     });
   } catch {
-    return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
+    return NextResponse.json({ error: 'Serviço indisponível no momento. Tente novamente.' }, { status: 503 });
   }
 }

@@ -1,18 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Restaurant } from '@/lib/types';
+import type { StoreStatus } from '@/lib/opening-hours';
 import { Clock, MapPin, X, Eye } from 'lucide-react';
-import { useModalNav } from '@/hooks/use-modal-nav';
 
 interface StoreClosedProps {
   restaurant: Restaurant;
+  status?: StoreStatus;
 }
 
-export function StoreClosed({ restaurant }: StoreClosedProps) {
+export function StoreClosed({ restaurant, status }: StoreClosedProps) {
   const [dismissed, setDismissed] = useState(false);
 
-  useModalNav(!dismissed, () => setDismissed(true));
+  // Sem useModalNav: este aviso nasce aberto com a página e o cleanup do
+  // hook (history.back) o fechava sozinho no mount. Só Esc fecha aqui;
+  // o aviso persistente na página continua mesmo depois de dispensar.
+  useEffect(() => {
+    if (dismissed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDismissed(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dismissed]);
 
   if (dismissed) return null;
 
@@ -38,11 +49,15 @@ export function StoreClosed({ restaurant }: StoreClosedProps) {
 
         <p className="text-xs sm:text-sm text-text-secondary mt-2 leading-relaxed">
           No momento não estamos aceitando pedidos. Você ainda pode visualizar o cardápio e os preços!
+          {status?.label ? ` ${status.label}.` : ''}
         </p>
 
         {restaurant.opening_hours && (
           <div className="mt-5 space-y-1.5 bg-surface-subtle p-3 rounded-xl">
-            {Object.entries(restaurant.opening_hours).map(([day, hours]) => {
+            {Object.entries(Array.isArray(restaurant.opening_hours) ? {} : restaurant.opening_hours)
+              .filter((entry): entry is [string, { open: string; close: string }] =>
+                typeof entry[1] === 'object' && entry[1] !== null)
+              .map(([day, hours]) => {
               const dayLabel = {
                 seg: 'Segunda',
                 ter: 'Terça',
@@ -60,6 +75,15 @@ export function StoreClosed({ restaurant }: StoreClosedProps) {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {!restaurant.opening_hours && restaurant.delivery_info?.working_hours && (
+          <div className="mt-5 bg-surface-subtle p-3 rounded-xl text-xs text-text-secondary">
+            Horário de funcionamento:{' '}
+            <span className="font-semibold text-text-primary">
+              {restaurant.delivery_info.working_hours}
+            </span>
           </div>
         )}
 

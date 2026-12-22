@@ -13,7 +13,7 @@ const trackingToken = 'token-assinado-ciclo';
 const catalog = {
   restaurant: {
     id: 'rest-1', name: 'Teste Burger', slug,
-    delivery_info: { delivery_fee: 5, min_order: 0, delivery_time: '40 min', working_hours: '18h-23h' },
+    delivery_info: { delivery_fee: 5, min_order: 0, delivery_time: '40 min', working_hours: '' /* sem horário: não depender do relógio do teste */ },
   },
   categories: [{ id: 'cat-1', name: 'Lanches' }],
   products: [{
