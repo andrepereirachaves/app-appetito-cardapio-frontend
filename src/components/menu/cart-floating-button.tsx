@@ -16,10 +16,10 @@ export function CartFloatingButton({ onOpenCart }: CartFloatingButtonProps) {
   if (totalItems === 0) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-40 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg">
+    <div className="cart-bar fixed bottom-4 left-4 right-4 z-40 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg">
       <button
         onClick={onOpenCart}
-        className="w-full h-14 bg-action-primary text-text-on-brand rounded-2xl shadow-lg flex items-center justify-between px-5 active:scale-[0.98] transition-transform"
+        className="cart-bar-button w-full h-14 bg-action-primary text-text-on-brand rounded-2xl shadow-lg flex items-center justify-between px-5 active:scale-[0.98] transition-transform"
       >
         <div className="flex items-center gap-3">
           <div className="relative">

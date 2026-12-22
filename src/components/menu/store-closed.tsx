@@ -28,8 +28,8 @@ export function StoreClosed({ restaurant }: StoreClosedProps) {
           <X className="w-4 h-4" />
         </button>
 
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
-          <Clock className="w-8 h-8 text-amber-600" />
+        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-action-primary/10 flex items-center justify-center">
+          <Clock className="w-8 h-8 text-action-primary-text" />
         </div>
 
         <h2 className="text-xl font-extrabold text-text-primary font-display">
@@ -65,14 +65,14 @@ export function StoreClosed({ restaurant }: StoreClosedProps) {
 
         {restaurant.address && (
           <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-text-muted">
-            <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <MapPin className="w-3.5 h-3.5 text-action-primary-text shrink-0" />
             <span>{restaurant.address}</span>
           </div>
         )}
 
         <button
           onClick={() => setDismissed(true)}
-          className="mt-6 w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+          className="mt-6 w-full py-3 bg-action-primary hover:bg-action-primary-hover text-text-on-brand rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
         >
           <Eye className="w-4 h-4" />
           Ver Cardápio (Modo Leitura)

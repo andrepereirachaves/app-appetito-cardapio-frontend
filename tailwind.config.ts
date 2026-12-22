@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
 const config: Config = {
   darkMode: ['class'],
@@ -61,6 +62,7 @@ const config: Config = {
           muted: 'hsl(var(--text-muted))',
           'on-dark': 'hsl(var(--text-on-dark))',
           'on-brand': 'hsl(var(--text-on-brand))',
+          'on-accent': 'hsl(var(--text-on-accent))',
         },
         surface: {
           page: 'hsl(var(--surface-page))',
@@ -68,12 +70,15 @@ const config: Config = {
           card: 'hsl(var(--surface-card))',
           subtle: 'hsl(var(--surface-subtle))',
           elevated: 'hsl(var(--surface-elevated))',
+          header: 'hsl(var(--surface-header))',
         },
         action: {
           primary: {
             DEFAULT: 'hsl(var(--action-primary))',
             hover: 'hsl(var(--action-primary-hover))',
             active: 'hsl(var(--action-primary-active))',
+            subtle: 'hsl(var(--action-primary-subtle))',
+            text: 'hsl(var(--action-primary-text))',
           },
           secondary: 'hsl(var(--action-secondary))',
           strong: {
@@ -137,6 +142,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [tailwindcssAnimate],
 };
 export default config;

@@ -285,7 +285,7 @@ export function ProductOptionsModal({ product, open, onClose }: Props) {
           <button
             onClick={handleAdd}
             disabled={!isValid}
-            className="w-full bg-action-strong disabled:bg-text-muted text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
+            className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
           >
             Adicionar — {formatCurrencyBRL(totalPrice)}
           </button>

@@ -178,7 +178,7 @@ export default function CheckoutPage() {
             className="flex items-center gap-1.5 py-1.5 px-3 rounded-full bg-surface-subtle hover:bg-surface-section text-text-primary text-xs font-bold transition-colors"
             title="Voltar para o cardápio"
           >
-            <ArrowLeft className="w-4 h-4 text-amber-600" />
+            <ArrowLeft className="w-4 h-4 text-action-primary-text" />
             <span>Voltar ao Cardápio</span>
           </button>
           <h1 className="text-base sm:text-lg font-extrabold text-text-primary font-display">
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
             type="submit"
             disabled={loading || !form.payment_method}
             onClick={handleSubmit}
-            className="w-full bg-action-strong disabled:bg-text-muted text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
+            className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
           >
             {loading
               ? 'Enviando...'

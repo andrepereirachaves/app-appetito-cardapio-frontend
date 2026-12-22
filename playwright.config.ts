@@ -21,6 +21,10 @@ export default defineConfig({
     command: 'npm run dev',
     env: {
       NEXT_PUBLIC_API_URL: 'http://pix-api.test',
+      // Aparência é buscada no servidor; nos testes o núcleo do servidor
+      // fica inalcançável de forma determinística (porta fechada local),
+      // exercitando o fallback layout-01/claro sem depender de DNS.
+      API_URL: 'http://127.0.0.1:9',
     },
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
