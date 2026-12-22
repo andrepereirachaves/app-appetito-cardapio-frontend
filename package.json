@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "test": "playwright test",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:dry-run": "opennextjs-cloudflare build && wrangler deploy --dry-run"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -22,6 +26,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.61.1",
     "@types/node": "^20",
     "@types/react": "^18",
@@ -30,7 +35,8 @@
     "eslint-config-next": "15.5.31",
     "postcss": "8.5.35",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "postcss": "8.5.35"

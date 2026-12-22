@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Hospedagem de TESTE no Cloudflare Workers via OpenNext.
+  // Nenhum valor real de ambiente vai neste arquivo: as variaveis sao
+  // configuradas no painel da Cloudflare / `wrangler secret put`.
+  // Nomes usados pelo codigo: NEXT_PUBLIC_API_URL (build-time, navegador),
+  // BACKEND_URL e API_URL (runtime do servidor), IMAGE_REMOTE_HOSTS
+  // (build-time). Ver README, secao "Cloudflare Workers (teste)".
+  "name": "appetito-cardapio-teste",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Sem R2/Durable Objects de proposito nesta fase de teste (ver
+  // open-next.config.ts): o cache incremental/ISR nao e persistente
+  // entre isolates, mas nenhuma rota depende dele para funcionar.
+}
