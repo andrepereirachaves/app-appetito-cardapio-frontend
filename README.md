@@ -78,9 +78,9 @@ Variáveis (só nomes; nenhum valor real no repositório):
 
 | Variável | Quando | Observação |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | build | Embutida no bundle do navegador: precisa existir **antes** do `cf:build`/`cf:deploy`, não adianta só criar no painel do Worker depois. |
+| `NEXT_PUBLIC_API_URL` | build (opcional) | Se definida, o navegador chama o núcleo direto (local/testes). **Não definir no deploy Cloudflare**: sem ela o navegador usa o proxy same-origin `/api/core` e nenhum endereço fica embutido no bundle. |
 | `IMAGE_REMOTE_HOSTS` | build | Opcional; lida no build pelo `next.config.mjs`. |
-| `BACKEND_URL` | runtime do Worker | API routes do servidor; configurar como variável/secret do Worker. Se vazia, usa `NEXT_PUBLIC_API_URL`. |
+| `BACKEND_URL` | runtime do Worker | URL pública do núcleo usada pelo proxy `/api/core` e pelas API routes; já vai em `vars` do `wrangler.jsonc` de teste. O repasse usa o service binding `NUCLEO`. |
 | `API_URL` | runtime do Worker | Busca de aparência no servidor; se vazia, usa `NEXT_PUBLIC_API_URL`. |
 
 Limites e decisões desta fase de teste:

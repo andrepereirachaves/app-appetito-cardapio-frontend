@@ -9,6 +9,7 @@
 // resultam no padrão layout-01 + tema claro. Esta função nunca lança
 // exceção: aparência errada não pode derrubar o cardápio nem o carrinho.
 
+import { backendFetch, getBackendUrl } from './backend';
 import {
   DEFAULT_APPEARANCE,
   resolveAppearance,
@@ -21,9 +22,7 @@ import {
 const FETCH_TIMEOUT_MS = 1200;
 
 export async function fetchAppearance(slug: string): Promise<ResolvedAppearance> {
-  const base = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || '')
-    .trim()
-    .replace(/\/+$/, '');
+  const base = getBackendUrl() || '';
   if (!base || !slug) return { ...DEFAULT_APPEARANCE };
 
   try {
@@ -31,7 +30,7 @@ export async function fetchAppearance(slug: string): Promise<ResolvedAppearance>
     // dados do Next. Se o núcleo demorar, respondemos com o padrão e a
     // requisição segue em segundo plano, populando o cache para a
     // próxima visita.
-    const request = fetch(
+    const request = backendFetch(
       `${base}/public/appearance/${encodeURIComponent(slug)}`,
       {
         headers: { Accept: 'application/json' },

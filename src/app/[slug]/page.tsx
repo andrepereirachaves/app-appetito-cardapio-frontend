@@ -72,9 +72,15 @@ export default function MenuPage() {
 
   const isOpen = checkIsOpen(restaurant.opening_hours);
 
+  const searching = searchQuery.trim().length > 0;
   const filteredProducts = products.filter((p) => {
-    const matchesCategory = activeCategory ? p.category_id === activeCategory : true;
-    const matchesSearch = searchQuery.trim()
+    // Buscando, procura em todas as categorias; sem busca, só na ativa.
+    const matchesCategory = searching
+      ? true
+      : activeCategory
+        ? p.category_id === activeCategory
+        : true;
+    const matchesSearch = searching
       ? p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()))
       : true;

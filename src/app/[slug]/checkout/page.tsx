@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 type OrderType = 'delivery' | 'pickup' | 'dine_in';
-type PaymentMethod = 'money' | 'credit' | 'debit' | 'pix' | 'online';
+type PaymentMethod = 'cash' | 'credit' | 'debit' | 'pix' | 'online';
 
 const ORDER_TYPES = [
   { value: 'delivery' as const, label: 'Delivery', icon: Car, desc: 'Receba em casa' },
@@ -31,7 +31,7 @@ const ORDER_TYPES = [
 ];
 
 const PAYMENT_METHODS = [
-  { value: 'money' as const, label: 'Dinheiro', icon: Banknote },
+  { value: 'cash' as const, label: 'Dinheiro', icon: Banknote },
   { value: 'credit' as const, label: 'Crédito', icon: CreditCard },
   { value: 'debit' as const, label: 'Débito', icon: CreditCard },
   { value: 'pix' as const, label: 'PIX', icon: QrCode },
@@ -57,6 +57,7 @@ export default function CheckoutPage() {
   } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   const [form, setForm] = useState({
     customer_name: '',
@@ -92,6 +93,10 @@ export default function CheckoutPage() {
     setCouponResult(null);
     try {
       const result = await validateCoupon(couponCode.trim(), restaurant.id, subtotal + deliveryFee);
+      if (!result?.valid) {
+        setCouponError('Cupom inválido ou indisponível para este pedido.');
+        return;
+      }
       setCouponResult(result);
     } catch (err: unknown) {
       setCouponError(err instanceof Error ? err.message : 'Cupom inválido');
@@ -102,39 +107,77 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
-    setLoading(true);
+    if (items.length === 0 || loading) return;
+    setSubmitError('');
 
+    // Validação no cliente antes de enviar (o botão fica fora do <form>,
+    // então o required do HTML sozinho não barrava — defeito do BDD).
+    const phoneDigits = form.customer_phone.replace(/\D/g, '');
+    if (!form.customer_name.trim()) {
+      setSubmitError('Informe seu nome para confirmar o pedido.');
+      return;
+    }
+    if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+      setSubmitError('Informe um WhatsApp válido com DDD.');
+      return;
+    }
+    if (!form.payment_method) {
+      setSubmitError('Escolha a forma de pagamento.');
+      return;
+    }
+    if (
+      form.type === 'delivery' &&
+      (!address.street.trim() ||
+        !address.number.trim() ||
+        !address.neighborhood.trim() ||
+        !address.city.trim())
+    ) {
+      setSubmitError('Informe o endereço completo de entrega (rua, número, bairro e cidade).');
+      return;
+    }
+    const changeFor = form.change_for.trim()
+      ? Number(form.change_for.replace(/[^\d,.-]/g, '').replace(',', '.'))
+      : undefined;
+    if (form.payment_method === 'cash' && changeFor !== undefined && (!Number.isFinite(changeFor) || changeFor < total)) {
+      setSubmitError('O valor do troco precisa ser maior ou igual ao total do pedido.');
+      return;
+    }
+
+    setLoading(true);
     try {
+      // Só identificadores e escolhas: preço, desconto, taxa e total são
+      // recalculados pelo núcleo a partir do catálogo.
       const payload: Record<string, unknown> = {
         restaurant_slug: slug,
-        customer_name: form.customer_name,
-        customer_phone: form.customer_phone,
+        customer_name: form.customer_name.trim(),
+        customer_phone: form.customer_phone.trim(),
         type: form.type,
-        payment_method: form.payment_method || undefined,
+        payment_method: form.payment_method,
         order_source: 'website',
-        delivery_fee: deliveryFee || undefined,
-        discount_amount: discount || undefined,
         coupon_code: couponResult?.coupon_code || undefined,
-        notes: form.notes || undefined,
+        notes: form.notes.trim() || undefined,
+        change_for: form.payment_method === 'cash' ? changeFor : undefined,
         items: items.map((item) => ({
           product_id: item.product.id,
-          product_name: item.product.name,
           quantity: item.quantity,
-          unit_price: item.selectedSize?.price ?? item.product.price,
-          total_price: item.totalPrice,
+          size_id: item.selectedSize?.id || undefined,
+          // Contrato do núcleo: options { option_ids, size_id }.
+          options: {
+            option_ids: Object.values(item.selectedOptions)
+              .flat()
+              .map((option) => option.id),
+            size_id: item.selectedSize?.id || undefined,
+          },
           notes: item.notes || undefined,
-          options: Object.keys(item.selectedOptions).length > 0 ? item.selectedOptions : undefined,
         })),
-        subttotal: subtotal,
       };
 
       if (form.type === 'delivery') {
-        payload.delivery_address = `${address.street}, ${address.number}`;
-        payload.delivery_neighborhood = address.neighborhood;
-        payload.delivery_city = address.city;
-        payload.delivery_zip_code = address.zip_code;
-        if (address.complement) payload.delivery_complement = address.complement;
+        payload.delivery_address = `${address.street.trim()}, ${address.number.trim()}`;
+        payload.delivery_neighborhood = address.neighborhood.trim();
+        payload.delivery_city = address.city.trim();
+        payload.delivery_zip_code = address.zip_code.trim() || undefined;
+        if (address.complement.trim()) payload.delivery_complement = address.complement.trim();
       }
 
       const result = await createOrder(payload);
@@ -142,7 +185,9 @@ export default function CheckoutPage() {
       setCouponResult(null);
       router.push(`/${slug}/order/${result.order.id}`);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Erro ao criar pedido');
+      setSubmitError(
+        err instanceof Error ? err.message : 'Erro ao criar pedido. Tente novamente.',
+      );
     } finally {
       setLoading(false);
     }
@@ -187,7 +232,7 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-lg mx-auto p-4 space-y-4">
+      <form id="checkout-form" onSubmit={handleSubmit} className="max-w-lg mx-auto p-4 space-y-4">
         {/* Items summary — collapsible */}
         <section className="bg-surface-card rounded-2xl shadow-card overflow-hidden">
           <button
@@ -224,7 +269,7 @@ export default function CheckoutPage() {
                     )}
                   </div>
                   <span className="text-text-primary font-semibold ml-3 shrink-0">
-                    {formatCurrencyBRL(item.totalPrice * item.quantity)}
+                    {formatCurrencyBRL(item.totalPrice)}
                   </span>
                 </div>
               ))}
@@ -365,7 +410,7 @@ export default function CheckoutPage() {
               </button>
             ))}
           </div>
-          {form.payment_method === 'money' && (
+          {form.payment_method === 'cash' && (
             <input
               type="text"
               placeholder="Troco para quanto? (opcional)"
@@ -472,10 +517,15 @@ export default function CheckoutPage() {
           </p>
 
           {/* CTA */}
+          {submitError && (
+            <p role="alert" className="text-sm font-medium text-status-error bg-status-error/10 rounded-xl px-3 py-2.5">
+              {submitError}
+            </p>
+          )}
           <button
             type="submit"
-            disabled={loading || !form.payment_method}
-            onClick={handleSubmit}
+            form="checkout-form"
+            disabled={loading}
             className="w-full bg-action-strong disabled:bg-text-muted text-text-on-accent disabled:text-white font-bold text-base py-4 rounded-2xl active:scale-[0.98] transition-all disabled:active:scale-100 shadow-lg disabled:shadow-none"
           >
             {loading

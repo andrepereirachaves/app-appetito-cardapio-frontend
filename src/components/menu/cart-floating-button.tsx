@@ -11,7 +11,7 @@ interface CartFloatingButtonProps {
 export function CartFloatingButton({ onOpenCart }: CartFloatingButtonProps) {
   const items = useCartStore((s) => s.items);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.totalPrice * item.quantity, 0);
+  const totalPrice = items.reduce((sum, item) => sum + item.totalPrice, 0);
 
   if (totalItems === 0) return null;
 

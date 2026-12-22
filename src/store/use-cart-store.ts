@@ -18,7 +18,13 @@ interface CartState {
 }
 
 function calcItemPrice(item: CartItem): number {
-  const basePrice = item.selectedSize?.price ?? item.product.price ?? 0;
+  // Sem tamanho, vale o preço promocional quando existir (BDD: carrinho
+  // mostrava o preço cheio). Com tamanho, o preço do tamanho manda.
+  const basePrice =
+    item.selectedSize?.price ??
+    item.product.promotional_price ??
+    item.product.price ??
+    0;
   const optionsTotal = Object.values(item.selectedOptions)
     .flat()
     .reduce((sum, opt) => sum + (opt.price_addition ?? 0), 0);
@@ -32,7 +38,12 @@ export const useCartStore = create<CartState>()(
       restaurantSlug: null,
       restaurantName: null,
 
-      setRestaurant: (slug, name) => set({ restaurantSlug: slug, restaurantName: name }),
+      setRestaurant: (slug, name) =>
+        set((state) =>
+          state.restaurantSlug && state.restaurantSlug !== slug
+            ? { restaurantSlug: slug, restaurantName: name, items: [] }
+            : { restaurantSlug: slug, restaurantName: name },
+        ),
 
       addItem: (product, selectedSize, selectedOptions = {}, notes, quantity = 1) => {
         const item: CartItem = {

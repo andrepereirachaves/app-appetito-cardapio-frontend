@@ -152,7 +152,7 @@ export function PixPaymentPanel({ orderId }: { orderId: string }) {
 
           <div className="flex items-center justify-between rounded-xl bg-surface-subtle p-3">
             <span className="text-sm text-text-secondary">Valor da cobrança</span>
-            <strong className="text-lg text-text-primary">R$ {formatCurrencyBRL(charge.amount_cents / 100)}</strong>
+            <strong className="text-lg text-text-primary">{formatCurrencyBRL(charge.amount_cents / 100)}</strong>
           </div>
 
           <div className="space-y-2">

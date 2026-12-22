@@ -66,13 +66,13 @@ export interface Product {
   name: string;
   description?: string;
   price: number;
-  promotional_price?: number;
+  promotional_price?: number | null;
   image_url?: string;
   product_type?: string;
   pizza_category_id?: string;
   fractional_pricing_strategy?: string;
   price_cents: number;
-  promotional_price_cents?: number;
+  promotional_price_cents?: number | null;
   sizes: ProductSize[];
   availability: ProductAvailability[];
   option_groups: ProductOptionGroup[];

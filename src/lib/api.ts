@@ -1,13 +1,18 @@
 import type { CatalogData } from './types';
 
-// A URL do nucleo vem somente de variavel de ambiente (NEXT_PUBLIC_API_URL).
-// Sem ela o chamador falha fechado com erro claro; nunca ha URL fixa no codigo.
+// Base das chamadas do navegador ao núcleo. Com NEXT_PUBLIC_API_URL
+// definida no build (testes/local), chama o núcleo direto. Sem ela, usa o
+// proxy same-origin /api/core do próprio Worker, que repassa ao núcleo
+// via service binding — assim nenhum endereço local fica embutido no
+// bundle publicado (defeito do BDD 22/12/2026).
 function getApiBase(): string {
   const raw = (process.env.NEXT_PUBLIC_API_URL || '').trim();
-  if (!raw) {
-    throw new Error('NEXT_PUBLIC_API_URL nao configurada');
-  }
-  return raw.replace(/\/+$/, '');
+  return raw ? raw.replace(/\/+$/, '') : '/api/core';
+}
+
+async function detailOf(res: Response, fallback: string): Promise<string> {
+  const body = await res.json().catch(() => ({}));
+  return typeof body?.detail === 'string' && body.detail ? body.detail : fallback;
 }
 
 // O backend protege a leitura do pedido com um token assinado devolvido
@@ -39,11 +44,12 @@ export async function fetchRestaurantInfo(slug: string) {
 }
 
 export async function fetchCatalog(slug: string): Promise<CatalogData> {
-  const res = await fetch(`${getApiBase()}/catalog/${slug}`, {
-    next: { revalidate: 60 },
-  });
+  const res = await fetch(`${getApiBase()}/catalog/${encodeURIComponent(slug)}`);
+  if (res.status === 404) {
+    throw new Error('Restaurante não encontrado. Confira o link do cardápio.');
+  }
   if (!res.ok) {
-    throw new Error(`Failed to fetch catalog: ${res.status}`);
+    throw new Error(await detailOf(res, 'Cardápio indisponível no momento. Tente novamente.'));
   }
   return res.json();
 }
@@ -55,8 +61,7 @@ export async function createOrder(payload: unknown) {
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Failed to create order');
+    throw new Error(await detailOf(res, 'Não foi possível enviar o pedido. Tente novamente.'));
   }
   const result = await res.json();
   const orderId = result?.order?.id;
@@ -72,7 +77,7 @@ export async function getOrder(orderId: string, trackingToken?: string) {
     headers: token ? { 'X-Order-Tracking-Token': token } : undefined,
   });
   if (!res.ok) {
-    throw new Error('Order not found');
+    throw new Error('Pedido não encontrado');
   }
   return res.json();
 }
@@ -132,5 +137,13 @@ export async function validateCoupon(code: string, restaurantId: string, orderVa
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, restaurant_id: restaurantId, order_value: orderValue }),
   });
-  return res.json();
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body?.valid === false) {
+    throw new Error(
+      typeof body?.detail === 'string' && body.detail
+        ? body.detail
+        : 'Cupom inválido ou indisponível para este pedido.',
+    );
+  }
+  return body;
 }

@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// URL do nucleo usada pelo servidor Next (dentro do container Docker).
-// Vem somente de variavel de ambiente; sem ela a rota falha fechado (503).
-function getBackendUrl(): string | null {
-  const raw = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '').trim();
-  return raw ? raw.replace(/\/+$/, '') : null;
-}
+export const dynamic = 'force-dynamic';
+import { backendFetch, getBackendUrl } from '@/lib/backend';
+
 
 export async function GET(
   _req: NextRequest,
@@ -17,7 +14,7 @@ export async function GET(
     return NextResponse.json({ error: 'Backend unavailable' }, { status: 503 });
   }
   try {
-    const res = await fetch(`${backendUrl}/catalog/${encodeURIComponent(slug)}`, {
+    const res = await backendFetch(`${backendUrl}/catalog/${encodeURIComponent(slug)}`, {
       next: { revalidate: 60 },
     });
     const data = await res.arrayBuffer();
